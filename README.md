@@ -59,7 +59,7 @@ tools/vendor/bin/phpstan analyse --memory-limit=1G        # static analysis
 tools/vendor/bin/phpunit                                  # unit tests
 ```
 
-The unit tests do not load WordPress. They cover the self-contained logic (crypto, response parsing, backoff) against recorded fixtures in `tests/fixtures/`, which is deliberate: that is where nearly all the risk lives, and none of it needs credentials.
+The unit tests do not load WordPress. They cover the self-contained logic (crypto, response parsing, backoff) against recorded fixtures in `fixtures/`, which is deliberate: that is where nearly all the risk lives, and none of it needs credentials.
 
 ## Releasing
 

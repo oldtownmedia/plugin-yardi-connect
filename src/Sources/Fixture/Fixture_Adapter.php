@@ -300,6 +300,11 @@ final class Fixture_Adapter implements Source_Adapter {
     /**
      * Reads and decodes one fixture file.
      *
+     * These live in the plugin's own fixtures directory rather than under
+     * tests, because tests are stripped from the release zip by
+     * .gitattributes. Shipping them is deliberate: sample data is how the whole
+     * plugin is demonstrable on a staging site before Yardi credentials exist.
+     *
      * @param  string $name File name without extension.
      * @return array<string, mixed>
      */
@@ -307,7 +312,7 @@ final class Fixture_Adapter implements Source_Adapter {
         $scenario = (string) get_option(self::OPTION_SCENARIO, 'happy');
         $scenario = preg_replace('/[^a-z0-9_-]/', '', $scenario) ?: 'happy';
 
-        $path = PLUGIN_DIR . '/tests/fixtures/' . $scenario . '/' . $name . '.json';
+        $path = PLUGIN_DIR . '/fixtures/' . $scenario . '/' . $name . '.json';
 
         if (! is_readable($path)) {
             return [];

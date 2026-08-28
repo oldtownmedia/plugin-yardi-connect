@@ -21,7 +21,7 @@
     <exclude-pattern>*/vendor/*</exclude-pattern>
     <exclude-pattern>*/tools/vendor/*</exclude-pattern>
     <exclude-pattern>*/node_modules/*</exclude-pattern>
-    <exclude-pattern>*/tests/fixtures/*</exclude-pattern>
+    <exclude-pattern>*/fixtures/*</exclude-pattern>
 
     <arg name="extensions" value="php"/>
     <arg name="colors"/>
