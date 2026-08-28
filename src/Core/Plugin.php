@@ -121,9 +121,20 @@ final class Plugin {
         }
 
         /*
-         * The activity log is registered so it gets a hook suffix, and
-         * therefore our stylesheet, then removed from the nav. It is a
-         * drill-down from the hub, not a destination in its own right.
+         * The activity log stays a real submenu item.
+         *
+         * The tempting pattern is to register it and then call
+         * remove_submenu_page(), so it gets a hook suffix and our stylesheet
+         * while staying out of the nav. That breaks it: admin.php resolves the
+         * capability for a page by walking the $submenu global, so a page
+         * removed from $submenu fails user_can_access_admin_page() and answers
+         * a direct hit with "Sorry, you are not allowed to access this page".
+         * The hub's own View all activity link is a direct hit, so the link
+         * would 403 for an administrator.
+         *
+         * A visible nav item is a smaller cost than a broken link. The hub
+         * still treats activity as a drill-down: five rows and a link, not a
+         * full log.
          */
         $activity = add_submenu_page(
             self::MENU_SLUG,
@@ -136,7 +147,6 @@ final class Plugin {
 
         if (is_string($activity)) {
             $this->page_hooks['activity'] = $activity;
-            remove_submenu_page(self::MENU_SLUG, self::MENU_SLUG . '-activity');
         }
     }
 

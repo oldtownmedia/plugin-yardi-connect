@@ -60,6 +60,16 @@ final class Admin_UI {
         }
 
         echo '</div>';
+
+        /*
+         * WordPress relocates every .notice on the page to sit just after the
+         * first h1 it finds, unless a .wp-header-end marker says otherwise.
+         * Without this, core drops notices inside .otm-header between the title
+         * and the subtitle, which splits the header's flex row in half and
+         * leaves the subtitle stranded below the notice. The marker is the
+         * documented way to say "notices go here", and it renders as nothing.
+         */
+        echo '<hr class="wp-header-end">';
     }
 
     /**
