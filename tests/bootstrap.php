@@ -38,3 +38,28 @@ if (! function_exists('__')) {
         return $text;
     }
 }
+
+if (! function_exists('_n')) {
+    /**
+     * Pass-through plural stub.
+     *
+     * @param string $single Singular text.
+     * @param string $plural Plural text.
+     * @param int    $number Count.
+     * @param string $domain Text domain.
+     */
+    function _n(string $single, string $plural, int $number, string $domain = 'default'): string {
+        return 1 === $number ? $single : $plural;
+    }
+}
+
+if (! function_exists('wp_json_encode')) {
+    /**
+     * Minimal stand-in for WordPress JSON encoding.
+     *
+     * @param mixed $data Data to encode.
+     */
+    function wp_json_encode($data): string {
+        return (string) json_encode($data);
+    }
+}

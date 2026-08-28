@@ -98,6 +98,25 @@
     </rule>
 
     <!--
+        The data-access classes interpolate one thing into SQL: their own table
+        name, built from $wpdb->prefix. Every value that comes from a request,
+        a response or a user still goes through $wpdb->prepare(), and the one
+        place a column list is assembled (Run_Manager::bump) whitelists the
+        column names before use. The sniff cannot see through the accessor
+        method, so it is scoped off for exactly those files and stays on
+        everywhere else, where an unprepared query really would be a finding.
+    -->
+    <rule ref="WordPress.DB.PreparedSQL">
+        <exclude-pattern>*/src/Content/Object_Map.php</exclude-pattern>
+        <exclude-pattern>*/src/Sync/Run_Manager.php</exclude-pattern>
+        <exclude-pattern>*/src/Sync/Rate_Limiter.php</exclude-pattern>
+        <exclude-pattern>*/src/Leads/Lead_Repository.php</exclude-pattern>
+        <exclude-pattern>*/src/Services/Audit_Logger.php</exclude-pattern>
+        <exclude-pattern>*/src/Services/Job_Maintenance.php</exclude-pattern>
+        <exclude-pattern>*/src/Core/Schema_Status.php</exclude-pattern>
+    </rule>
+
+    <!--
         base64 here is envelope encoding for the credential ciphertext, not
         obfuscation. The Secrets class is the only place it is allowed.
     -->

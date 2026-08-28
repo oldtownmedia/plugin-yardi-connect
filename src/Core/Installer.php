@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace OTM\YC\Core;
 
+use OTM\YC\Content\Post_Types;
 use OTM\YC\Services\Job_Maintenance;
 
 use const OTM\YC\AS_GROUP;
@@ -37,6 +38,10 @@ final class Installer {
 
         Job_Maintenance::schedule();
 
+        // Register the content types before flushing, or their rewrite rules
+        // are not in the set being written and every property URL 404s until
+        // permalinks are saved by hand.
+        Post_Types::register();
         flush_rewrite_rules();
     }
 

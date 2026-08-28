@@ -1,0 +1,41 @@
+{
+  "properties": [
+    {
+      "propertyId": "p1672499",
+      "name": "The Flats at Hans",
+      "description": "<p>Studio to three bedroom apartments a short walk from the riverfront, with a rooftop deck, a resident lounge and covered parking.</p>",
+      "address": "1420 Hans Avenue",
+      "city": "Fort Collins",
+      "state": "CO",
+      "zipcode": "80524",
+      "latitude": 40.5853,
+      "longitude": -105.0844,
+      "phone": "(970) 555-0142",
+      "email": "leasing@flatsathans.com",
+      "url": "https://flatsathans.com",
+      "amenities": ["Rooftop deck", "Resident lounge", "Covered parking", "Fitness center", "Pet spa"],
+      "images": [
+        {"url": "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200", "alt": "Building exterior at dusk"},
+        {"url": "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=1200", "alt": "Resident lounge"}
+      ]
+    },
+    {
+      "propertyId": "p1672500",
+      "name": "Ridgeline Apartments",
+      "description": "<p>One and two bedroom homes backing onto open space, with in-unit laundry and a detached garage option.</p>",
+      "address": "88 Ridgeline Court",
+      "city": "Loveland",
+      "state": "CO",
+      "zipcode": "80538",
+      "latitude": 40.3978,
+      "longitude": -105.0749,
+      "phone": "(970) 555-0188",
+      "email": "leasing@ridgelineapts.com",
+      "url": "https://ridgelineapts.com",
+      "amenities": ["Open space trails", "In-unit laundry", "Detached garages", "Dog park"],
+      "images": [
+        {"url": "https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200", "alt": "Ridgeline exterior"}
+      ]
+    }
+  ]
+}

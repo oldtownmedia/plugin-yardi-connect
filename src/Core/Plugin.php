@@ -10,9 +10,17 @@ declare(strict_types=1);
 namespace OTM\YC\Core;
 
 use OTM\YC\Admin\Activity_Page;
+use OTM\YC\Admin\Connection_Page;
+use OTM\YC\Admin\Forms_Page;
 use OTM\YC\Admin\Hub_Page;
-use OTM\YC\Admin\Placeholder_Page;
+use OTM\YC\Admin\Leads_Page;
+use OTM\YC\Admin\Properties_Page;
+use OTM\YC\Admin\REST_Controller;
+use OTM\YC\Admin\Runs_Page;
+use OTM\YC\Admin\Sync_Page;
+use OTM\YC\Content\Post_Types;
 use OTM\YC\Services\Job_Maintenance;
+use OTM\YC\Sync\Job_Handler;
 
 use const OTM\YC\CAPABILITY;
 use const OTM\YC\PLUGIN_FILE;
@@ -68,6 +76,14 @@ final class Plugin {
         load_plugin_textdomain('otm-yardi-connect', false, dirname(plugin_basename(PLUGIN_FILE)) . '/languages');
 
         Job_Maintenance::register_hooks();
+        Post_Types::register_hooks();
+        Job_Handler::register_hooks();
+        REST_Controller::register_hooks();
+        Connection_Page::register_hooks();
+        Properties_Page::register_hooks();
+        Sync_Page::register_hooks();
+        Runs_Page::register_hooks();
+        Forms_Page::register_hooks();
 
         add_action('admin_init', [Installer::class, 'maybe_upgrade']);
         add_action('admin_menu', [$this, 'register_admin_menu']);
@@ -98,21 +114,23 @@ final class Plugin {
             [Hub_Page::class, 'render']
         );
 
-        /*
-         * Every hub destination is registered, including the ones that are not
-         * built yet. An unregistered page slug does not degrade gracefully:
-         * admin.php hard-stops with "Sorry, you are not allowed to access this
-         * page", which reads as a permissions fault. A registered page that
-         * says plainly what will live there is the honest version.
-         */
-        foreach (Placeholder_Page::slugs() as $slug) {
+        $screens = [
+            'connection' => [__('Connection', 'otm-yardi-connect'), [Connection_Page::class, 'render']],
+            'properties' => [__('Properties', 'otm-yardi-connect'), [Properties_Page::class, 'render']],
+            'sync'       => [__('Sync schedule', 'otm-yardi-connect'), [Sync_Page::class, 'render']],
+            'runs'       => [__('Sync runs', 'otm-yardi-connect'), [Runs_Page::class, 'render']],
+            'leads'      => [__('Leads', 'otm-yardi-connect'), [Leads_Page::class, 'render']],
+            'forms'      => [__('Forms', 'otm-yardi-connect'), [Forms_Page::class, 'render']],
+        ];
+
+        foreach ($screens as $slug => [$label, $callback]) {
             $hook = add_submenu_page(
                 self::MENU_SLUG,
-                Placeholder_Page::label($slug),
-                Placeholder_Page::label($slug),
+                $label,
+                $label,
                 CAPABILITY,
                 self::MENU_SLUG . '-' . $slug,
-                Placeholder_Page::renderer($slug)
+                $callback
             );
 
             if (is_string($hook)) {
@@ -183,5 +201,24 @@ final class Plugin {
             ['otm-wp-admin'],
             VERSION
         );
+
+        wp_enqueue_script(
+            'oyc-admin',
+            plugins_url('assets/oyc-admin.js', PLUGIN_FILE),
+            [],
+            VERSION,
+            true
+        );
+
+        wp_localize_script('oyc-admin', 'oycAdmin', [
+            'ajaxUrl'     => admin_url('admin-ajax.php'),
+            'restUrl'     => rest_url('oyc/v1/'),
+            'restNonce'   => wp_create_nonce('wp_rest'),
+            'testing'     => __('Testing...', 'otm-yardi-connect'),
+            'failed'      => __('The test could not be completed.', 'otm-yardi-connect'),
+            'lostContact' => __('Lost contact with the server. Reload to see where the run got to.', 'otm-yardi-connect'),
+            /* translators: 1: processed, 2: total, 3: updated, 4: unchanged, 5: skipped, 6: failed. */
+            'counts'      => __('%1$d of %2$d properties. %3$d updated, %4$d unchanged, %5$d skipped, %6$d failed.', 'otm-yardi-connect'),
+        ]);
     }
 }
