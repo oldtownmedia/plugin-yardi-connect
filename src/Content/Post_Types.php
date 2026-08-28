@@ -33,6 +33,12 @@ final class Post_Types {
 
     /**
      * Registers everything.
+     *
+     * Note the 'custom-fields' support on each type. WordPress refuses to
+     * expose registered meta over the REST API without it, no matter what
+     * register_post_meta() declares, and Divi's dynamic content reads the same
+     * surface. Leaving it off silently produces a REST response with no meta
+     * key at all, which looks like the sync failed to write anything.
      */
     public static function register(): void {
         register_post_type(self::PROPERTY, [
@@ -42,7 +48,7 @@ final class Post_Types {
             'menu_icon'    => 'dashicons-building',
             'show_in_menu' => false,
             'show_in_rest' => true,
-            'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'page-attributes'],
+            'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'page-attributes', 'custom-fields'],
             'rewrite'      => ['slug' => 'properties', 'with_front' => false],
         ]);
 
@@ -52,7 +58,7 @@ final class Post_Types {
             'has_archive'  => true,
             'show_in_menu' => false,
             'show_in_rest' => true,
-            'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'page-attributes'],
+            'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'revisions', 'page-attributes', 'custom-fields'],
             'rewrite'      => ['slug' => 'floor-plans', 'with_front' => false],
         ]);
 
@@ -75,7 +81,7 @@ final class Post_Types {
             'show_in_rest'        => true,
             'has_archive'         => false,
             'rewrite'             => false,
-            'supports'            => ['title', 'page-attributes'],
+            'supports'            => ['title', 'page-attributes', 'custom-fields'],
         ]);
 
         register_post_type(self::SPECIAL, [
