@@ -161,7 +161,7 @@ final class Properties_Page {
 
         echo '<td><div class="oyc-endpoints">';
 
-        $states = Rate_Limiter::for_property($post_id);
+        $states = Rate_Limiter::for_code($dto->external_id);
 
         foreach (array_keys(Endpoint_Policy::all()) as $endpoint) {
             $state = $states[$endpoint]['state'] ?? 'never';

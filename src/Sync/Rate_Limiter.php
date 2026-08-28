@@ -32,19 +32,19 @@ final class Rate_Limiter {
     /**
      * Loads the ledger row for a property and endpoint, creating it if absent.
      *
-     * @param  int    $property_post_id Property post id.
+     * @param  string $property_code Source property code.
      * @param  string $source           Adapter id.
      * @param  string $endpoint         Endpoint key.
      * @return array<string, mixed>
      */
-    public static function state(int $property_post_id, string $source, string $endpoint): array {
+    public static function state(string $property_code, string $source, string $endpoint): array {
         global $wpdb;
 
         $row = $wpdb->get_row(
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table name.
-                'SELECT * FROM ' . self::table() . ' WHERE property_post_id = %d AND source = %s AND endpoint = %s',
-                $property_post_id,
+                'SELECT * FROM ' . self::table() . ' WHERE property_code = %s AND source = %s AND endpoint = %s',
+                $property_code,
                 $source,
                 $endpoint
             ),
@@ -58,16 +58,16 @@ final class Rate_Limiter {
         $wpdb->insert(
             self::table(),
             [
-                'property_post_id' => $property_post_id,
-                'source'           => $source,
-                'endpoint'         => $endpoint,
-                'state'            => 'never',
+                'property_code' => $property_code,
+                'source'        => $source,
+                'endpoint'      => $endpoint,
+                'state'         => 'never',
             ],
-            ['%d', '%s', '%s', '%s']
+            ['%s', '%s', '%s', '%s']
         );
 
         return [
-            'property_post_id'     => $property_post_id,
+            'property_code'        => $property_code,
             'source'               => $source,
             'endpoint'             => $endpoint,
             'state'                => 'never',
@@ -85,20 +85,20 @@ final class Rate_Limiter {
     /**
      * May this call be made right now?
      *
-     * @param  int    $property_post_id Property post id.
+     * @param  string $property_code Source property code.
      * @param  string $source           Adapter id.
      * @param  string $endpoint         Endpoint key.
      * @param  bool   $force            Bypass the ceiling, for an explicit operator override.
      * @return array{allowed: bool, reason: string}
      */
-    public static function allow(int $property_post_id, string $source, string $endpoint, bool $force = false): array {
+    public static function allow(string $property_code, string $source, string $endpoint, bool $force = false): array {
         $policy = Endpoint_Policy::for_endpoint($endpoint);
 
         if (null === $policy || $force) {
             return ['allowed' => true, 'reason' => ''];
         }
 
-        $state = self::state($property_post_id, $source, $endpoint);
+        $state = self::state($property_code, $source, $endpoint);
 
         if ('day' === $policy['period']) {
             $today = gmdate('Y-m-d');
@@ -140,14 +140,14 @@ final class Rate_Limiter {
     /**
      * Records that a call was made and how it went.
      *
-     * @param int    $property_post_id Property post id.
+     * @param string $property_code Source property code.
      * @param string $source           Adapter id.
      * @param string $endpoint         Endpoint key.
      * @param string $result_state     ok, partial, failed or skipped.
      * @param string $message          Failure reason, when there is one.
      */
     public static function record(
-        int $property_post_id,
+        string $property_code,
         string $source,
         string $endpoint,
         string $result_state,
@@ -155,7 +155,7 @@ final class Rate_Limiter {
     ): void {
         global $wpdb;
 
-        $state = self::state($property_post_id, $source, $endpoint);
+        $state = self::state($property_code, $source, $endpoint);
 
         $today = gmdate('Y-m-d');
         $month = gmdate('Y-m');
@@ -182,29 +182,29 @@ final class Rate_Limiter {
                 'calls_ever'           => (int) $state['calls_ever'] + 1,
             ],
             [
-                'property_post_id' => $property_post_id,
-                'source'           => $source,
-                'endpoint'         => $endpoint,
+                'property_code' => $property_code,
+                'source'        => $source,
+                'endpoint'      => $endpoint,
             ],
             ['%s', '%s', '%s', '%s', '%s', '%d', '%d', '%s', '%d', '%s', '%d'],
-            ['%d', '%s', '%s']
+            ['%s', '%s', '%s']
         );
     }
 
     /**
      * Every ledger row for a property.
      *
-     * @param  int $property_post_id Property post id.
+     * @param  string $property_code Source property code.
      * @return array<string, array<string, mixed>> Keyed by endpoint.
      */
-    public static function for_property(int $property_post_id): array {
+    public static function for_code(string $property_code): array {
         global $wpdb;
 
         $rows = $wpdb->get_results(
             $wpdb->prepare(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table name.
-                'SELECT * FROM ' . self::table() . ' WHERE property_post_id = %d',
-                $property_post_id
+                'SELECT * FROM ' . self::table() . ' WHERE property_code = %s',
+                $property_code
             ),
             ARRAY_A
         ) ?: [];

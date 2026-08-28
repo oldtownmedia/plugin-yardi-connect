@@ -202,14 +202,14 @@ final class Job_Handler {
 
         // Property details: monthly ceiling, and skipped entirely on a refresh.
         if ('full_import' === $type) {
-            $allow = Rate_Limiter::allow($property_post_id, $source, Endpoint_Policy::PROPERTY);
+            $allow = Rate_Limiter::allow($code, $source, Endpoint_Policy::PROPERTY);
 
             if (! $allow['allowed']) {
                 self::record($run_id, $property_post_id, 'property', Endpoint_Policy::PROPERTY, $code, 'skipped', $allow['reason']);
                 Run_Manager::bump($run_id, ['skipped_count' => 1]);
             } else {
                 $result = $adapter->fetch_property($code);
-                Rate_Limiter::record($property_post_id, $source, Endpoint_Policy::PROPERTY, $result->status(), $result->error_message);
+                Rate_Limiter::record($code, $source, Endpoint_Policy::PROPERTY, $result->status(), $result->error_message);
 
                 $authoritative[] = $result->delete_safe;
 
@@ -238,7 +238,15 @@ final class Job_Handler {
         }
 
         if ($property_post_id <= 0) {
-            self::record($run_id, 0, 'property', Endpoint_Policy::PROPERTY, $code, 'failed', __('This property is not mapped yet. Run a full import first.', 'otm-yardi-connect'));
+            self::record(
+                $run_id,
+                0,
+                'property',
+                Endpoint_Policy::PROPERTY,
+                $code,
+                'failed',
+                __('Nothing else could run for this property, because it has not been imported and the property details call did not happen.', 'otm-yardi-connect')
+            );
             Run_Manager::bump($run_id, ['error_count' => 1]);
 
             return ! in_array(false, $authoritative, true);
@@ -246,14 +254,14 @@ final class Job_Handler {
 
         // Units first: floor plan availability is derived from them.
         $units       = [];
-        $allow_units = Rate_Limiter::allow($property_post_id, $source, Endpoint_Policy::UNITS);
+        $allow_units = Rate_Limiter::allow($code, $source, Endpoint_Policy::UNITS);
 
         if (! $allow_units['allowed']) {
             self::record($run_id, $property_post_id, 'unit', Endpoint_Policy::UNITS, $code, 'skipped', $allow_units['reason']);
             Run_Manager::bump($run_id, ['skipped_count' => 1]);
         } else {
             $result = $adapter->fetch_units($code);
-            Rate_Limiter::record($property_post_id, $source, Endpoint_Policy::UNITS, $result->status(), $result->error_message);
+            Rate_Limiter::record($code, $source, Endpoint_Policy::UNITS, $result->status(), $result->error_message);
 
             $authoritative[] = $result->delete_safe;
             $units           = $result->items;
@@ -265,7 +273,7 @@ final class Job_Handler {
         }
 
         // Floor plans.
-        $allow_fp = Rate_Limiter::allow($property_post_id, $source, Endpoint_Policy::FLOORPLANS);
+        $allow_fp = Rate_Limiter::allow($code, $source, Endpoint_Policy::FLOORPLANS);
 
         if (! $allow_fp['allowed']) {
             self::record($run_id, $property_post_id, 'floorplan', Endpoint_Policy::FLOORPLANS, $code, 'skipped', $allow_fp['reason']);
@@ -275,7 +283,7 @@ final class Job_Handler {
         }
 
         $result = $adapter->fetch_floorplans($code);
-        Rate_Limiter::record($property_post_id, $source, Endpoint_Policy::FLOORPLANS, $result->status(), $result->error_message);
+        Rate_Limiter::record($code, $source, Endpoint_Policy::FLOORPLANS, $result->status(), $result->error_message);
 
         $authoritative[] = $result->delete_safe;
         $delete_safe     = ! in_array(false, $authoritative, true);

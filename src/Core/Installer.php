@@ -73,6 +73,20 @@ final class Installer {
             return;
         }
 
+        global $wpdb;
+
+        /*
+         * Schema 2 re-keys the endpoint ledger from property_post_id to
+         * property_code. dbDelta can add a column but will not drop one or
+         * rebuild a unique index, and this table holds only derived call
+         * counters, so recreating it is both simpler and safe: the worst case
+         * is that a property's daily budget resets once.
+         */
+        if ($installed > 0 && $installed < 2) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal table name, one-time migration.
+            $wpdb->query("DROP TABLE IF EXISTS {$wpdb->prefix}oyc_endpoint_state");
+        }
+
         self::install_tables();
         self::grant_capabilities();
 
@@ -237,10 +251,16 @@ final class Installer {
          * once a month for images, once ever for the deep-link endpoints), and
          * reserves the right to disable access for exceeding them. These
          * counters are what the limiter reads before every call.
+         *
+         * Keyed on the source's own property code rather than a WordPress post
+         * id, because the ledger has to work before a property is imported. A
+         * post id is zero until the first successful fetch, so keying on it
+         * makes every unimported property share one counter and the first one
+         * to run exhausts the budget for all of them.
          */
         $schema[] = "CREATE TABLE {$p}oyc_endpoint_state (
             id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-            property_post_id bigint(20) unsigned NOT NULL DEFAULT 0,
+            property_code varchar(191) NOT NULL DEFAULT '',
             source varchar(32) NOT NULL DEFAULT '',
             endpoint varchar(64) NOT NULL DEFAULT '',
             state varchar(20) NOT NULL DEFAULT 'never',
@@ -257,7 +277,7 @@ final class Installer {
             calls_ever int(10) unsigned NOT NULL DEFAULT 0,
             payload_hash char(40) NOT NULL DEFAULT '',
             PRIMARY KEY  (id),
-            UNIQUE KEY prop_endpoint (property_post_id, source, endpoint),
+            UNIQUE KEY prop_endpoint (property_code, source, endpoint),
             KEY state (state)
         ) $charset;";
 
