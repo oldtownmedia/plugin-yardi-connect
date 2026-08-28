@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+<ruleset name="OTM Yardi Connect">
+    <description>
+        WordPress coding standards, tuned to OTM's house style.
+
+        The security and correctness sniffs are the point: escaping, nonces,
+        capability checks, prepared SQL, i18n, PHP cross-version compatibility.
+        Those are all kept.
+
+        The formatting sniffs are not the point, and WPCS's defaults (tabs,
+        space-padded parentheses, long array syntax, Yoda everywhere) contradict
+        how OTM already writes PHP. plugin-site-build-toolkit, the reference
+        implementation this plugin is ported from, uses four-space indentation,
+        unpadded parentheses and short arrays throughout. Reformatting to WPCS
+        defaults would make this the only OTM plugin that reads differently, so
+        those sniffs are switched off deliberately rather than left failing.
+    </description>
+
+    <file>.</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/tools/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/tests/fixtures/*</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg value="ps"/>
+    <arg name="parallel" value="8"/>
+
+    <config name="testVersion" value="8.1-"/>
+    <config name="minimum_wp_version" value="6.4"/>
+
+    <rule ref="WordPress">
+        <!-- PSR-4 autoloading, so file names intentionally match class names. -->
+        <exclude name="WordPress.Files.FileName"/>
+        <!-- Namespaced code: the namespace is the prefix. -->
+        <exclude name="WordPress.NamingConventions.PrefixAllGlobals"/>
+
+        <!-- House style: four spaces, unpadded parens, short arrays. -->
+        <exclude name="Generic.WhiteSpace.DisallowSpaceIndent"/>
+        <exclude name="Generic.WhiteSpace.ArbitraryParenthesesSpacing"/>
+        <exclude name="PEAR.Functions.FunctionCallSignature"/>
+        <exclude name="Squiz.Functions.FunctionDeclarationArgumentSpacing"/>
+        <exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+        <exclude name="NormalizedArrays.Arrays.ArrayBraceSpacing"/>
+        <exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+        <exclude name="WordPress.Arrays.ArrayKeySpacingRestrictions"/>
+        <exclude name="WordPress.WhiteSpace.ControlStructureSpacing"/>
+        <exclude name="WordPress.WhiteSpace.CastStructureSpacing"/>
+        <exclude name="WordPress.WhiteSpace.OperatorSpacing"/>
+        <exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+
+        <!-- Yoda is enforced by review, not by the linter. Strict comparison is not. -->
+        <exclude name="WordPress.PHP.YodaConditions"/>
+        <!-- The null coalescing and short ternary operators are used deliberately. -->
+        <exclude name="Universal.Operators.DisallowShortTernary"/>
+    </rule>
+
+    <rule ref="WordPress-Docs"/>
+    <rule ref="PHPCompatibilityWP"/>
+
+    <rule ref="WordPress.WP.I18n">
+        <properties>
+            <property name="text_domain" type="array">
+                <element value="otm-yardi-connect"/>
+            </property>
+        </properties>
+    </rule>
+
+    <!--
+        This plugin owns eleven custom tables, so direct queries are the whole
+        point rather than a smell, and the results are already cached where
+        caching helps. Scoped to the classes that own tables so a stray direct
+        query elsewhere still gets flagged.
+    -->
+    <rule ref="WordPress.DB.DirectDatabaseQuery">
+        <exclude-pattern>*/src/Core/Installer.php</exclude-pattern>
+        <exclude-pattern>*/src/Services/*</exclude-pattern>
+        <exclude-pattern>*/src/Content/*</exclude-pattern>
+        <exclude-pattern>*/src/Sync/*</exclude-pattern>
+        <exclude-pattern>*/src/Leads/*</exclude-pattern>
+        <exclude-pattern>*/src/Admin/*</exclude-pattern>
+        <exclude-pattern>*/uninstall.php</exclude-pattern>
+    </rule>
+
+    <!--
+        Tests deliberately take the ciphertext envelope apart to corrupt it, and
+        the WordPress function stubs must match core's signatures even where a
+        parameter is unused.
+    -->
+    <rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+    <rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
+
+    <!--
+        base64 here is envelope encoding for the credential ciphertext, not
+        obfuscation. The Secrets class is the only place it is allowed.
+    -->
+    <rule ref="WordPress.PHP.DiscouragedPHPFunctions.obfuscation">
+        <exclude-pattern>*/src/Services/Secrets.php</exclude-pattern>
+    </rule>
+
+    <!--
+        Two hard-won rules from the Rent Fetch teardown.
+
+        Force-deleting a post is how a flaky API wipes a client's inventory: an
+        empty or malformed response must never be treated as authority to remove
+        records. Orphan handling here is a soft ladder, never a delete. The one
+        exception is uninstall.php, where removal is an explicit opt-in.
+
+        GFAPI::update_form() permanently rewrites the client's own Gravity Forms.
+        Rent Fetch does this to every form on the site on admin_init and it is
+        not recoverable. We register a feed and read; we never write.
+    -->
+    <rule ref="Generic.PHP.ForbiddenFunctions">
+        <properties>
+            <property name="forbiddenFunctions" type="array">
+                <element key="wp_delete_post" value="null"/>
+                <element key="wp_delete_attachment" value="null"/>
+            </property>
+        </properties>
+        <exclude-pattern>*/uninstall.php</exclude-pattern>
+    </rule>
+</ruleset>

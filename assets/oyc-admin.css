@@ -1,0 +1,62 @@
+/**
+ * OTM Yardi Connect: the thin layer on top of otm-wp-admin.css.
+ *
+ * Everything here is scoped under `.otm-wp`, introduces no new colours, and
+ * only covers layout the shared accent layer does not: the hub card grid, the
+ * endpoint badge grid, and a few muted text runs. If a rule here starts
+ * looking generally useful, it belongs upstream in standards-ux instead.
+ */
+
+.otm-wp .oyc-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.otm-wp .oyc-card-grid .otm-card {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.otm-wp .oyc-card-grid .otm-card p {
+  flex: 1 1 auto;
+  margin: 0 0 12px;
+  color: var(--otm-text-muted);
+}
+
+.otm-wp .oyc-muted {
+  font-size: 12px;
+  color: var(--otm-text-muted);
+}
+
+.otm-wp .otm-empty-action {
+  margin-top: 10px;
+}
+
+.otm-wp .oyc-pagination {
+  margin-top: 16px;
+}
+
+/* Compact per-endpoint state grid on the Properties table. */
+.otm-wp .oyc-endpoints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.otm-wp .oyc-endpoints .otm-badge {
+  font-size: 10px;
+}
+
+/* Delivery status pair on a lead row. */
+.otm-wp .oyc-delivery {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.otm-wp .oyc-delivery .oyc-muted {
+  max-width: 260px;
+}

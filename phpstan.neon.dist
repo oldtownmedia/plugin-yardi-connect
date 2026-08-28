@@ -1,0 +1,17 @@
+includes:
+    - tools/vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 5
+    # WordPress stubs are large; the default 128M is not enough to load them.
+    parallel:
+        maximumNumberOfProcesses: 4
+    paths:
+        - src
+        - includes
+        - otm-yardi-connect.php
+    excludePaths:
+        - vendor
+        - tools/vendor
+    bootstrapFiles:
+        - tests/phpstan-bootstrap.php

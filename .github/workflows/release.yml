@@ -1,0 +1,65 @@
+name: Release
+
+# Publishes a GitHub Release with a clean install zip whenever a version tag is
+# pushed:
+#   git tag v0.2.0 && git push origin v0.2.0
+#
+# The zip is prefixed so it extracts to "plugin-yardi-connect/", which keeps the
+# install directory name correct.
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify the tag matches the Version header
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*\([0-9][0-9A-Za-z.-]*\).*/\1/p' otm-yardi-connect.php | head -1)"
+          echo "Tag version:    $TAG"
+          echo "Header version: $HEADER"
+          if [ -z "$HEADER" ]; then
+            echo "::error::Could not read the Version header from otm-yardi-connect.php"
+            exit 1
+          fi
+          if [ "$TAG" != "$HEADER" ]; then
+            echo "::error::Tag ($TAG) does not match the plugin Version header ($HEADER). Bump the header, commit, then re-tag."
+            exit 1
+          fi
+
+      - name: Verify the runtime vendor directory is committed
+        run: |
+          if [ ! -f vendor/autoload.php ]; then
+            echo "::error::vendor/autoload.php is missing. Run 'composer install --no-dev -o' and commit vendor/ before tagging."
+            exit 1
+          fi
+          if [ ! -f vendor/woocommerce/action-scheduler/action-scheduler.php ]; then
+            echo "::error::Action Scheduler is missing from vendor/. The plugin cannot run background jobs without it."
+            exit 1
+          fi
+
+      - name: Build install zip
+        run: |
+          git archive --format=zip \
+            --prefix=plugin-yardi-connect/ \
+            -o plugin-yardi-connect.zip \
+            HEAD
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            plugin-yardi-connect.zip \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes

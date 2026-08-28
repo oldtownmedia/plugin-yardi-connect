@@ -1,0 +1,23 @@
+# Dependencies
+# NOTE: vendor/ IS committed on purpose. We ship GitHub release zips, which
+# need the runtime autoloader and Action Scheduler present. Dev tooling lives
+# in tools/composer.json so it never reaches the shipped vendor/.
+/node_modules/
+/tools/vendor/
+
+# Build artifacts
+/assets/*.js.map
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local test output
+/tests/output/
+.phpunit.result.cache

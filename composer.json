@@ -1,0 +1,31 @@
+{
+    "name": "otm/otm-yardi-connect",
+    "description": "Syncs Yardi RentCafe property data into WordPress and delivers leads to Yardi, HubSpot and a local log.",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1",
+        "woocommerce/action-scheduler": "^3.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "OTM\\YC\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "platform": {
+            "php": "8.1"
+        },
+        "allow-plugins": {
+            "composer/installers": true
+        }
+    },
+    "scripts": {
+        "lint": "tools/vendor/bin/phpcs",
+        "lint:fix": "tools/vendor/bin/phpcbf",
+        "analyse": "tools/vendor/bin/phpstan analyse",
+        "test": "tools/vendor/bin/phpunit"
+    }
+}
