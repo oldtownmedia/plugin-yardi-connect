@@ -3,7 +3,7 @@
  * Plugin Name:       OTM Yardi Connect
  * Plugin URI:        https://github.com/oldtownmedia/plugin-yardi-connect
  * Description:       Syncs property, floor plan, unit, pricing, availability, specials and fee data from Yardi RentCafe into native WordPress content, and delivers leads to Yardi guest cards, HubSpot and a local log with in-plugin retry.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.4
  * Requires PHP:      8.1
  * Author:            Old Town Media

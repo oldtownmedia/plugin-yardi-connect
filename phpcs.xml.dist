@@ -76,6 +76,7 @@
     -->
     <rule ref="WordPress.DB.DirectDatabaseQuery">
         <exclude-pattern>*/src/Core/Installer.php</exclude-pattern>
+        <exclude-pattern>*/src/Core/Schema_Status.php</exclude-pattern>
         <exclude-pattern>*/src/Services/*</exclude-pattern>
         <exclude-pattern>*/src/Content/*</exclude-pattern>
         <exclude-pattern>*/src/Sync/*</exclude-pattern>

@@ -11,6 +11,7 @@ namespace OTM\YC\Admin;
 
 use OTM\YC\Core\Admin_UI;
 use OTM\YC\Core\Plugin;
+use OTM\YC\Core\Schema_Status;
 use OTM\YC\Services\Audit_Logger;
 
 use const OTM\YC\CAPABILITY;
@@ -44,6 +45,8 @@ final class Hub_Page {
                 esc_html__('Settings', 'otm-yardi-connect')
             )
         );
+
+        self::render_install_health();
 
         /*
          * System state is WordPress's job, so an unconfigured connection is a
@@ -115,6 +118,48 @@ final class Hub_Page {
         self::render_activity();
 
         echo '</div></div>';
+    }
+
+    /**
+     * Reports whether activation actually created everything it should have.
+     *
+     * WordPress does not throw when a dbDelta statement fails, so a plugin can
+     * activate cleanly and still be missing a table. That surfaces much later
+     * as a baffling write error during a sync, so it is worth answering here,
+     * on the screen the operator already looks at.
+     */
+    private static function render_install_health(): void {
+        $missing = Schema_Status::missing_tables();
+        $has_as  = Schema_Status::has_action_scheduler();
+
+        if ([] === $missing && $has_as) {
+            return;
+        }
+
+        if ([] !== $missing) {
+            printf(
+                '<div class="notice notice-error"><p><strong>%s</strong> %s</p><p><code>%s</code></p><p>%s</p></div>',
+                esc_html__('Some database tables are missing.', 'otm-yardi-connect'),
+                esc_html(
+                    sprintf(
+                        /* translators: 1: number missing, 2: number expected. */
+                        __('%1$d of the %2$d tables this plugin needs were not created.', 'otm-yardi-connect'),
+                        count($missing),
+                        Schema_Status::expected_count()
+                    )
+                ),
+                esc_html(implode(', ', $missing)),
+                esc_html__('Deactivating and reactivating the plugin runs the installer again. If they are still missing, the database user may not have permission to create tables.', 'otm-yardi-connect')
+            );
+        }
+
+        if (! $has_as) {
+            printf(
+                '<div class="notice notice-error"><p><strong>%s</strong> %s</p></div>',
+                esc_html__('Action Scheduler is not loaded.', 'otm-yardi-connect'),
+                esc_html__('Background work cannot run, so syncs and lead delivery would appear to start and then never happen. Reinstall the plugin from a release zip rather than a source download, since the source download does not include its dependencies.', 'otm-yardi-connect')
+            );
+        }
     }
 
     /**

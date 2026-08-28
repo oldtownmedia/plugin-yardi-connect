@@ -11,6 +11,7 @@ namespace OTM\YC\Core;
 
 use OTM\YC\Admin\Activity_Page;
 use OTM\YC\Admin\Hub_Page;
+use OTM\YC\Admin\Placeholder_Page;
 use OTM\YC\Services\Job_Maintenance;
 
 use const OTM\YC\CAPABILITY;
@@ -96,6 +97,28 @@ final class Plugin {
             self::MENU_SLUG,
             [Hub_Page::class, 'render']
         );
+
+        /*
+         * Every hub destination is registered, including the ones that are not
+         * built yet. An unregistered page slug does not degrade gracefully:
+         * admin.php hard-stops with "Sorry, you are not allowed to access this
+         * page", which reads as a permissions fault. A registered page that
+         * says plainly what will live there is the honest version.
+         */
+        foreach (Placeholder_Page::slugs() as $slug) {
+            $hook = add_submenu_page(
+                self::MENU_SLUG,
+                Placeholder_Page::label($slug),
+                Placeholder_Page::label($slug),
+                CAPABILITY,
+                self::MENU_SLUG . '-' . $slug,
+                Placeholder_Page::renderer($slug)
+            );
+
+            if (is_string($hook)) {
+                $this->page_hooks[$slug] = $hook;
+            }
+        }
 
         /*
          * The activity log is registered so it gets a hook suffix, and
