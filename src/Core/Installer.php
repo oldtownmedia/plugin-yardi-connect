@@ -16,6 +16,7 @@ use const OTM\YC\AS_GROUP;
 use const OTM\YC\CAPABILITY;
 use const OTM\YC\CAPABILITY_CONTENT;
 use const OTM\YC\DB_VERSION;
+use const OTM\YC\VERSION;
 
 defined('ABSPATH') || exit;
 
@@ -26,6 +27,9 @@ final class Installer {
 
     /** Option holding the installed schema version. */
     public const OPTION_DB_VERSION = 'oyc_db_version';
+
+    /** Option holding the plugin version whose rewrite rules were last flushed. */
+    public const OPTION_REWRITE_VERSION = 'oyc_rewrite_version';
 
     /**
      * Runs on activation.
@@ -43,6 +47,8 @@ final class Installer {
         // permalinks are saved by hand.
         Post_Types::register();
         flush_rewrite_rules();
+
+        update_option(self::OPTION_REWRITE_VERSION, VERSION, false);
     }
 
     /**
@@ -67,6 +73,8 @@ final class Installer {
      * never fires the activation hook, still migrates.
      */
     public static function maybe_upgrade(): void {
+        self::maybe_flush_rewrites();
+
         $installed = (int) get_option(self::OPTION_DB_VERSION, 0);
 
         if ($installed === DB_VERSION) {
@@ -94,6 +102,26 @@ final class Installer {
 
         // Re-arm in case the recurring action was lost to a cancelled group.
         Job_Maintenance::schedule();
+    }
+
+    /**
+     * Flushes rewrite rules once per plugin version.
+     *
+     * Activation flushes, but updating a plugin by uploading a new zip never
+     * fires the activation hook, so the content types register after the rules
+     * were last written and every property and floor plan URL answers 404
+     * until someone happens to open Settings, Permalinks. Keying the flush on
+     * the plugin version makes it happen once per update, on an admin request,
+     * rather than never or on every page load.
+     */
+    private static function maybe_flush_rewrites(): void {
+        if ((string) get_option(self::OPTION_REWRITE_VERSION, '') === VERSION) {
+            return;
+        }
+
+        flush_rewrite_rules();
+
+        update_option(self::OPTION_REWRITE_VERSION, VERSION, false);
     }
 
     /**
