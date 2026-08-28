@@ -96,6 +96,13 @@
     <rule ref="Generic.CodeAnalysis.UnusedFunctionParameter">
         <exclude-pattern>*/tests/*</exclude-pattern>
     </rule>
+    <!--
+        A stub standing in for a WordPress function has to call the native one
+        it wraps, so telling it to use the WordPress wrapper is circular.
+    -->
+    <rule ref="WordPress.WP.AlternativeFunctions">
+        <exclude-pattern>*/tests/*</exclude-pattern>
+    </rule>
 
     <!--
         The data-access classes interpolate one thing into SQL: their own table

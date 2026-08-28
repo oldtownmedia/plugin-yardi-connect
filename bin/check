@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# The same gate CI runs, so a green local check means a green pipeline.
+#
+# Exists because tailing a linter's output is not checking whether it passed:
+# phpcs exits non-zero on warnings as well as errors, and a warning scrolled
+# past in a terminal still fails the build.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+echo "==> PHP syntax"
+find . -path ./vendor -prune -o -path ./tools -prune -o -name '*.php' -print0 \
+  | xargs -0 -n1 php -l > /dev/null
+
+echo "==> PHPCS"
+tools/vendor/bin/phpcs
+
+echo "==> PHPStan"
+tools/vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+echo "==> PHPUnit"
+tools/vendor/bin/phpunit
+
+echo "All checks passed."
